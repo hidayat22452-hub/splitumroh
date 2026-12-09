@@ -94,6 +94,7 @@
             Tempelkan URL hasil <b>Deploy &gt; Web app</b> (akses: <b>Anyone</b>) agar halaman di GitHub dapat membaca &amp; menyimpan data ke Google Spreadsheet.
           </p>
         </div>
+        <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeApiConfigModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
             Batal
           </button>
@@ -416,5 +417,477 @@
     const GITHUB_DEPLOY_URL = 'https://hidayat22452-hub.github.io/brothers3/';
     const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxDrIM6sAjch4hwJIGhIx8-b1m0IRNhSjpz2TUjebTABjW6_FxGQ2IqtVUlnLeiCcZG_Q/exec';
 
+    let currentSheet = 'Data_Operasional';
+    let allOperations = [];
+    let isLogMinimized = false;
+
+    const FLIGHT_ORIGIN_MAP = {
+      'QR-956': 'DOH', 'QR-954': 'DOH', 'QR-958': 'DOH',
+      'EK-356': 'DXB', 'EK-358': 'DXB', 'EK-368': 'DXB',
+      'MS-977': 'CAI',
+      'SV-816': 'JED', 'SV-818': 'JED', 'SV-820': 'MED',
+      'RX-102': 'RUH', 'RX-104': 'RUH',
+      'EY-474': 'AUH', 'EY-472': 'AUH',
+      '8B-652': 'KUL', '8B-654': 'KUL', '8B-152': 'SIN', '8B-861': 'CAN',
+      'HU-701': 'HAK', 'HU-729': 'SZX',
+      'UL-364': 'CMB'
+    };
+
+    const AIRLINE_PREFIX_ORIGIN = {
+      'QR': 'DOH',
+      'EK': 'DXB',
+      'MS': 'CAI',
+      'SV': 'JED',
+      'RX': 'RUH',
+      'EY': 'AUH',
+      '8B': 'KUL',
+      'HU': 'HAK',
+      'UL': 'CMB'
+    };
+
     function getGasApiUrl() {
-// ... existing code ... -->
+      return localStorage.getItem('gas_web_app_url') || DEFAULT_GAS_WEB_APP_URL;
+    }
+
+    function isInsideGas() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    // =========================================================================
+    // NOTIFIKASI TOAST
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // =========================================================================
+    // KOMUNIKASI BACKEND (GAS NATIVE ATAU FETCH API GITHUB PAGES)
+    // =========================================================================
+    async function callBackendGet(action, params = {}) {
+      if (isInsideGas()) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(err));
+          if (action === 'getSheets') runner.getSheetList();
+          else if (action === 'getData') runner.getAllBusOperations(params.sheet);
+        });
+      }
+
+      const apiUrl = getGasApiUrl();
+      if (!apiUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+
+      const url = new URL(apiUrl);
+      url.searchParams.set('action', action);
+      if (params.sheet) url.searchParams.set('sheet', params.sheet);
+
+      const response = await fetch(url.toString(), { method: 'GET' });
+      const data = await response.json();
+      if (action === 'getSheets') return data.sheets || [];
+      if (action === 'getData') return data.data || [];
+      return data;
+    }
+
+    async function callBackendPost(action, body = {}) {
+      if (isInsideGas()) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(res => resolve(res))
+            .withFailureHandler(err => reject(err));
+          if (action === 'add') runner.addBusOperation(body.payload, body.sheet);
+          else if (action === 'update') runner.updateBusOperation(body.rowNumber, body.payload, body.sheet);
+          else if (action === 'createSheet') runner.createNewSheet(body.newName);
+          else if (action === 'renameSheet') runner.renameExistingSheet(body.oldName, body.newName);
+        });
+      }
+
+      const apiUrl = getGasApiUrl();
+      if (!apiUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...body })
+      });
+      return await response.json();
+    }
+
+    // =========================================================================
+    // INISIALISASI & LOAD DATA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateEnvBadge();
+      await loadSheetList();
+      await loadOperationsData();
+    });
+
+    function updateEnvBadge() {
+      const badge = document.getElementById('envBadge');
+      if (!badge) return;
+      if (isInsideGas()) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>GAS Native`;
+      } else if (getGasApiUrl()) {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 mr-1.5 animate-pulse"></span>GitHub API Connected`;
+      } else {
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5"></span>API Belum Terhubung`;
+      }
+    }
+
+    async function loadSheetList() {
+      try {
+        const sheets = await callBackendGet('getSheets');
+        const selector = document.getElementById('sheetSelector');
+        if (Array.isArray(sheets) && sheets.length > 0) {
+          if (!sheets.includes(currentSheet)) {
+            currentSheet = sheets[0];
+          }
+          selector.innerHTML = sheets
+            .map(name => `<option value="${name}" ${name === currentSheet ? 'selected' : ''}>${name}</option>`)
+            .join('');
+        }
+      } catch (err) {
+        console.error('Gagal memuat daftar sheet:', err);
+      }
+    }
+
+    async function loadOperationsData() {
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      try {
+        const data = await callBackendGet('getData', { sheet: currentSheet });
+        allOperations = Array.isArray(data) ? data : [];
+        renderTable(allOperations);
+        updateLogSubtitle();
+      } catch (err) {
+        showToast('Gagal memuat data: ' + err.message, 'error');
+        document.getElementById('operationsTableBody').innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-rose-500 text-xs">
+              Gagal memuat data dari Google Sheet. Periksa koneksi atau URL Web App.
+            </td>
+          </tr>`;
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================================
+    // RENDER TABEL & FILTER
+    // =========================================================================
+    function renderTable(rows) {
+      const tbody = document.getElementById('operationsTableBody');
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
+              Belum ada data operasional pada sheet <b>${currentSheet}</b>.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(item => {
+        const hasParaf = item.parafTss && item.parafTss.trim() !== '';
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3 text-center font-mono text-xs font-bold text-slate-500">${item.no || '-'}</td>
+            <td class="py-3 px-3">
+              <div class="font-mono font-bold text-slate-800 text-xs">${item.flights || '-'} <span class="text-sky-600">(${item.origin || '-'})</span></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${item.from || '-'} &rarr; ${item.to || '-'}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-block px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md font-mono text-xs font-semibold text-slate-700">${item.noBus || '-'}</span>
+              <div class="text-[11px] text-slate-500 mt-1">${item.jumlahPax || 0} Pax ${item.jamLayanan ? `&bull; ${item.jamLayanan}` : ''}</div>
+            </td>
+            <td class="py-3 px-3 font-mono text-[11px] text-slate-600 space-y-0.5">
+              <div>Req: <b>${item.reqBus || '--:--'}</b> | Tiba: <b>${item.busTiba || '--:--'}</b></div>
+              <div>STD: <b>${item.std || '--:--'}</b> | ATD: <b class="text-emerald-700">${item.atd || '--:--'}</b></div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="text-xs font-medium text-slate-700">${item.remark || '-'}</div>
+              <div class="mt-1">
+                ${hasParaf
+                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">TSS: ${item.parafTss}</span>`
+                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Belum Paraf</span>`}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button type="button" onclick="editOperation(${item.rowNumber})" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition">
+                Edit
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function filterTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      if (!q) {
+        renderTable(allOperations);
+        return;
+      }
+      const filtered = allOperations.filter(item =>
+        String(item.flights || '').toLowerCase().includes(q) ||
+        String(item.origin || '').toLowerCase().includes(q) ||
+        String(item.noBus || '').toLowerCase().includes(q) ||
+        String(item.from || '').toLowerCase().includes(q) ||
+        String(item.to || '').toLowerCase().includes(q) ||
+        String(item.remark || '').toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    // =========================================================================
+    // FORM HELPERS (AUTO-ORIGIN, JAM NOW, SUBMIT & EDIT)
+    // =========================================================================
+    function handleFlightPreset(val) {
+      const clean = (val || '').toUpperCase().trim();
+      const originInput = document.getElementById('origin');
+      if (!clean) return;
+
+      if (FLIGHT_ORIGIN_MAP[clean]) {
+        originInput.value = FLIGHT_ORIGIN_MAP[clean];
+        return;
+      }
+
+      const prefix = clean.split('-')[0].slice(0, 2);
+      if (AIRLINE_PREFIX_ORIGIN[prefix]) {
+        originInput.value = AIRLINE_PREFIX_ORIGIN[prefix];
+      }
+    }
+
+    function setNow(fieldId) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const el = document.getElementById(fieldId);
+      if (el) el.value = `${hh}:${mm}`;
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      const editRowNumber = document.getElementById('editRowNumber').value;
+
+      const payload = {
+        flights: document.getElementById('flights').value.trim().toUpperCase(),
+        origin: document.getElementById('origin').value.trim().toUpperCase(),
+        from: document.getElementById('from').value.trim(),
+        to: document.getElementById('to').value.trim(),
+        reqBus: document.getElementById('reqBus').value,
+        busTiba: document.getElementById('busTiba').value,
+        std: document.getElementById('std').value,
+        atd: document.getElementById('atd').value,
+        noBus: document.getElementById('noBus').value.trim().toUpperCase(),
+        jumlahPax: Number(document.getElementById('jumlahPax').value) || 0,
+        jamLayanan: document.getElementById('jamLayanan').value.trim(),
+        remark: document.getElementById('remark').value.trim(),
+        parafTss: document.getElementById('parafTss').value.trim()
+      };
+
+      submitBtn.disabled = true;
+      submitBtnText.textContent = editRowNumber ? 'Menyimpan Perubahan...' : 'Menyimpan Data...';
+
+      try {
+        let res;
+        if (editRowNumber) {
+          res = await callBackendPost('update', {
+            rowNumber: Number(editRowNumber),
+            payload,
+            sheet: currentSheet
+          });
+        } else {
+          res = await callBackendPost('add', {
+            payload,
+            sheet: currentSheet
+          });
+        }
+
+        if (res && res.status === 'success') {
+          showToast(res.message || 'Berhasil disimpan.', 'success');
+          resetFormMode();
+          await loadOperationsData();
+        } else {
+          throw new Error((res && res.message) || 'Terjadi kesalahan saat menyimpan.');
+        }
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = document.getElementById('editRowNumber').value
+          ? 'Update Data Operasional'
+          : 'Simpan Data Operasional';
+      }
+    }
+
+    function editOperation(rowNumber) {
+      const item = allOperations.find(op => Number(op.rowNumber) === Number(rowNumber));
+      if (!item) return;
+
+      document.getElementById('editRowNumber').value = item.rowNumber;
+      document.getElementById('flights').value = item.flights || '';
+      document.getElementById('origin').value = item.origin || '';
+      document.getElementById('from').value = item.from || '';
+      document.getElementById('to').value = item.to || '';
+      document.getElementById('reqBus').value = item.reqBus || '';
+      document.getElementById('busTiba').value = item.busTiba || '';
+      document.getElementById('std').value = item.std || '';
+      document.getElementById('atd').value = item.atd || '';
+      document.getElementById('noBus').value = item.noBus || '';
+      document.getElementById('jumlahPax').value = item.jumlahPax || '';
+      document.getElementById('jamLayanan').value = item.jamLayanan || '';
+      document.getElementById('remark').value = item.remark || '';
+      document.getElementById('parafTss').value = item.parafTss || '';
+
+      document.getElementById('formTitle').textContent = `Edit Baris #${item.no || item.rowNumber} (${item.flights})`;
+      document.getElementById('formModeIndicator').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+      document.getElementById('submitBtnText').textContent = 'Update Data Operasional';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormMode() {
+      document.getElementById('busOperationForm').reset();
+      document.getElementById('editRowNumber').value = '';
+      document.getElementById('formTitle').textContent = 'Input Layanan Bus Baru';
+      document.getElementById('formModeIndicator').className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
+      document.getElementById('submitBtnText').textContent = 'Simpan Data Operasional';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // MANAJEMEN SHEET & MINIMIZE LOG & MODAL API
+    // =========================================================================
+    async function handleSheetChange(sheetName) {
+      currentSheet = sheetName;
+      resetFormMode();
+      await loadOperationsData();
+    }
+
+    function openSheetModal(mode) {
+      const modal = document.getElementById('sheetModal');
+      const modeInput = document.getElementById('sheetModalMode');
+      const title = document.getElementById('sheetModalTitle');
+      const label = document.getElementById('sheetModalLabel');
+      const nameInput = document.getElementById('sheetNameInput');
+
+      modeInput.value = mode;
+      if (mode === 'rename') {
+        title.textContent = `Rename Sheet "${currentSheet}"`;
+        label.textContent = 'Nama Baru untuk Sheet Ini';
+        nameInput.value = currentSheet;
+      } else {
+        title.textContent = 'Buat Sheet Operasional Baru';
+        label.textContent = 'Nama Sheet Baru (cth: 10_Des_2026 / Shift_Pagi)';
+        nameInput.value = '';
+      }
+
+      modal.classList.remove('hidden');
+      nameInput.focus();
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheetModal').classList.add('hidden');
+    }
+
+    async function handleSheetModalSubmit(event) {
+      event.preventDefault();
+      const mode = document.getElementById('sheetModalMode').value;
+      const newName = document.getElementById('sheetNameInput').value.trim();
+      if (!newName) return;
+
+      try {
+        const res = mode === 'rename'
+          ? await callBackendPost('renameSheet', { oldName: currentSheet, newName })
+          : await callBackendPost('createSheet', { newName });
+
+        if (res && res.status === 'success') {
+          showToast(res.message, 'success');
+          currentSheet = res.sheetName || newName;
+          closeSheetModal();
+          await loadSheetList();
+          await loadOperationsData();
+        } else {
+          throw new Error((res && res.message) || 'Gagal memproses sheet.');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function toggleLogSection() {
+      isLogMinimized = !isLogMinimized;
+      const tableContainer = document.getElementById('logTableContainer');
+      const searchWrapper = document.getElementById('logSearchWrapper');
+      const iconDesktop = document.getElementById('logToggleIcon');
+      const iconMobile = document.getElementById('logToggleIconMobile');
+      const textDesktop = document.getElementById('logToggleText');
+
+      if (isLogMinimized) {
+        tableContainer.classList.add('hidden');
+        searchWrapper.classList.add('hidden');
+        if (iconDesktop) iconDesktop.classList.add('rotate-180');
+        if (iconMobile) iconMobile.classList.add('rotate-180');
+        if (textDesktop) textDesktop.textContent = 'Expand';
+      } else {
+        tableContainer.classList.remove('hidden');
+        searchWrapper.classList.remove('hidden');
+        if (iconDesktop) iconDesktop.classList.remove('rotate-180');
+        if (iconMobile) iconMobile.classList.remove('rotate-180');
+        if (textDesktop) textDesktop.textContent = 'Minimize';
+      }
+      updateLogSubtitle();
+    }
+
+    function updateLogSubtitle() {
+      const subtitle = document.getElementById('logSubtitle');
+      if (!subtitle) return;
+      if (isLogMinimized) {
+        subtitle.innerHTML = `Log diperkecil &bull; Total <b>${allOperations.length}</b> entri pada sheet <b>${currentSheet}</b>`;
+      } else {
+        subtitle.innerHTML = `Klik tombol <b>Edit</b> pada baris untuk melengkapi ATD atau Paraf TSS`;
+      }
+    }
+
+    function openApiConfigModal() {
+      document.getElementById('gasUrlInput').value = getGasApiUrl();
+      document.getElementById('apiConfigModal').classList.remove('hidden');
+    }
+
+    function closeApiConfigModal() {
+      document.getElementById('apiConfigModal').classList.add('hidden');
+    }
+
+    async function saveApiConfig(event) {
+      event.preventDefault();
+      const val = document.getElementById('gasUrlInput').value.trim();
+      if (val) {
+        localStorage.setItem('gas_web_app_url', val);
+      } else {
+        localStorage.removeItem('gas_web_app_url');
+      }
+      closeApiConfigModal();
+      updateEnvBadge();
+      showToast('Konfigurasi URL Web App disimpan.', 'success');
+      await loadSheetList();
+      await loadOperationsData();
+    }
+  </script>
+</body>
+</html>
