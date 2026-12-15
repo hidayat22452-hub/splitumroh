@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Operasional Bus Bandara - Apron Shuttle</title>
+  <title>BUS SPLIT UMROH ARRIVAL T3 - Dispatch &amp; TSS Log</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -20,6 +20,7 @@
           },
           colors: {
             aviation: {
+              950: '#090d16',
               900: '#0f172a',
               800: '#1e293b',
               700: '#334155',
@@ -32,43 +33,58 @@
     }
   </script>
   <style>
-    /* Custom Scrollbar untuk tabel */
+    /* Custom Scrollbar untuk tabel & chip horizontal */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
     .glass-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background: linear-gradient(135deg, #090d16 0%, #0f172a 55%, #0369a1 100%);
+    }
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.65;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
 
   <!-- Top Navigation Bar -->
-  <header class="glass-header text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="bg-sky-500/20 border border-sky-400/30 p-2 rounded-xl">
-          <i data-lucide="bus" class="w-6 h-6 text-sky-400"></i>
+  <header class="glass-header text-white shadow-lg sticky top-0 z-30 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center space-x-3 min-w-0">
+        <div class="bg-sky-400/20 border border-sky-300/30 p-2.5 rounded-xl shadow-inner shrink-0">
+          <i data-lucide="bus" class="w-5 h-5 sm:w-6 sm:h-6 text-sky-300"></i>
         </div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">BUS SPLIT UMROH ARRIVAL T3</h1>
-          <p class="text-[11px] text-slate-400 font-medium tracking-wider uppercase mt-1">Ground Handling & TSS Log</p>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-lg tracking-tight leading-tight truncate">BUS SPLIT UMROH ARRIVAL T3</h1>
+          <p class="text-[10px] sm:text-[11px] text-sky-200/80 font-medium tracking-wider uppercase truncate mt-0.5">Ground Handling &amp; TSS Dispatch Log</p>
         </div>
       </div>
 
-      <div class="flex items-center space-x-3">
-        <!-- Indikator Mode (Live GAS / GitHub API / Preview Lokal) -->
-        <span id="envBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-          Connected
+      <div class="flex items-center space-x-2 shrink-0">
+        <!-- Indikator Status Koneksi -->
+        <span id="envBadge" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+          <span id="envDot" class="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse"></span>
+          <span id="envText">Connected</span>
         </span>
-        <button onclick="openApiConfigModal()" title="Pengaturan URL Web App Google Apps Script (Untuk GitHub Pages)" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700">
-          <i data-lucide="link" class="w-4 h-4"></i>
+
+        <button type="button" onclick="openApiConfigModal()" title="Pengaturan URL Web App Google Apps Script" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-slate-100 text-xs font-semibold transition border border-white/10">
+          <i data-lucide="link" class="w-4 h-4 text-sky-300"></i>
+          <span class="hidden sm:inline">API</span>
         </button>
-        <button onclick="loadOperationsData()" title="Muat Ulang Data" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition border border-slate-700">
+
+        <button type="button" onclick="loadOperationsData()" title="Muat Ulang Data" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 active:scale-95 text-white text-xs font-semibold transition border border-sky-400/30">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Sync</span>
         </button>
       </div>
     </div>
@@ -78,27 +94,30 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Modal Konfigurasi URL API Google Apps Script (Untuk GitHub Pages) -->
-  <div id="apiConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden">
+  <div id="apiConfigModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
       <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wide">Koneksi Database Google Sheet (GitHub)</h3>
-        <button type="button" onclick="closeApiConfigModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+        <div class="flex items-center space-x-2">
+          <i data-lucide="database" class="w-4 h-4 text-sky-600"></i>
+          <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wide">Koneksi Database Google Sheet</h3>
+        </div>
+        <button type="button" onclick="closeApiConfigModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/60 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form onsubmit="saveApiConfig(event)" class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">URL Web App Google Apps Script (<span class="font-mono text-sky-600">/exec</span>)</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">URL Web App Google Apps Script (<span class="font-mono text-sky-600">/exec</span>)</label>
           <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
-          <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-            Tempelkan URL hasil <b>Deploy &gt; Web app</b> (akses: <b>Anyone</b>) agar halaman di GitHub dapat membaca &amp; menyimpan data ke Google Spreadsheet.
+          <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
+            Pastikan pada Google Apps Script sudah di-deploy sebagai <b>Web app</b> dengan akses <b>Anyone</b> agar database terbaca dari GitHub Pages.
           </p>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeApiConfigModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
             Batal
           </button>
-          <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-xs transition">
+          <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-xs shadow-sm transition">
             Simpan &amp; Hubungkan
           </button>
         </div>
@@ -107,25 +126,25 @@
   </div>
 
   <!-- Modal Add / Rename Sheet -->
-  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+  <div id="sheetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
       <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 id="sheetModalTitle" class="font-bold text-slate-800 text-sm uppercase tracking-wide">Buat Sheet Baru</h3>
-        <button type="button" onclick="closeSheetModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+        <button type="button" onclick="closeSheetModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/60 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form onsubmit="handleSheetModalSubmit(event)" class="p-5 space-y-4">
         <input type="hidden" id="sheetModalMode" value="add">
         <div>
-          <label id="sheetModalLabel" class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Sheet Baru (cth: 10_Des_2026 / Shift_Pagi)</label>
-          <input type="text" id="sheetNameInput" required placeholder="Masukkan nama sheet..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+          <label id="sheetModalLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Sheet Baru (cth: 15_Des_2026 / Shift_Pagi)</label>
+          <input type="text" id="sheetNameInput" required placeholder="Masukkan nama sheet..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeSheetModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
             Batal
           </button>
-          <button type="submit" id="sheetModalSubmitBtn" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-xs transition">
+          <button type="submit" id="sheetModalSubmitBtn" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-xl text-xs shadow-sm transition">
             Simpan
           </button>
         </div>
@@ -134,28 +153,31 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
 
     <!-- Sheet Selector & Management Bar -->
-    <div class="bg-white rounded-2xl p-3.5 sm:px-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center space-x-2.5">
-        <div class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+    <div class="bg-white rounded-2xl p-4 sm:px-6 shadow-xs border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div class="flex items-center space-x-3.5">
+        <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/80 shrink-0">
           <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
         </div>
-        <div class="flex-1 sm:flex-initial">
-          <label for="sheetSelector" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sheet Aktif</label>
-          <select id="sheetSelector" onchange="handleSheetChange(this.value)" class="mt-0.5 bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl px-3 py-1.5 focus:ring-2 focus:ring-sky-500 outline-none min-w-[190px]">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <label for="sheetSelector" class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sheet Database Aktif</label>
+            <span id="sheetCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">0 Data</span>
+          </div>
+          <select id="sheetSelector" onchange="handleSheetChange(this.value)" class="mt-1 w-full sm:w-auto bg-slate-50 hover:bg-slate-100/80 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-sky-500 outline-none sm:min-w-[220px] cursor-pointer transition">
             <option value="Data_Operasional">Data_Operasional</option>
           </select>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="openSheetModal('add')" class="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition">
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="openSheetModal('add')" class="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-sky-50 hover:bg-sky-100 active:scale-[0.99] text-sky-700 border border-sky-200 rounded-xl text-xs font-bold transition">
           <i data-lucide="file-plus-2" class="w-4 h-4"></i>
           <span>Add Sheet</span>
         </button>
-        <button type="button" onclick="openSheetModal('rename')" class="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-xs font-semibold transition">
+        <button type="button" onclick="openSheetModal('rename')" class="flex-1 sm:flex-initial inline-flex items-center justify-center space-x-1.5 px-4 py-2.5 bg-amber-50 hover:bg-amber-100 active:scale-[0.99] text-amber-700 border border-amber-200 rounded-xl text-xs font-bold transition">
           <i data-lucide="pencil" class="w-4 h-4"></i>
           <span>Rename Sheet</span>
         </button>
@@ -166,165 +188,187 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- KOLOM KIRI: FORM INPUT / EDIT OPERASIONAL (5 Kolom di Desktop) -->
-      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <span id="formModeIndicator" class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-            <h2 id="formTitle" class="font-bold text-slate-800 text-sm uppercase tracking-wide">Input Layanan Bus Baru</h2>
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden">
+        <div id="formHeaderBar" class="bg-slate-50/90 px-5 py-4 border-b border-slate-200 flex items-center justify-between transition-colors">
+          <div class="flex items-center space-x-2.5">
+            <span id="formModeIndicator" class="w-2.5 h-2.5 rounded-full bg-sky-500 ring-4 ring-sky-500/20"></span>
+            <h2 id="formTitle" class="font-extrabold text-slate-800 text-xs sm:text-sm uppercase tracking-wide">Input Layanan Bus Baru</h2>
           </div>
-          <button type="button" id="cancelEditBtn" onclick="resetFormMode()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg transition">
+          <button type="button" id="cancelEditBtn" onclick="resetFormMode()" class="hidden text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1 rounded-lg transition">
             Batal Edit
           </button>
         </div>
 
-        <form id="busOperationForm" onsubmit="handleFormSubmit(event)" class="p-5 space-y-5">
-          <!-- Hidden field untuk menyimpan nomor baris saat mode Edit -->
+        <form id="busOperationForm" onsubmit="handleFormSubmit(event)" class="p-4 sm:p-6 space-y-5">
           <input type="hidden" id="editRowNumber" value="">
 
-          <!-- Grup 1: Informasi Penerbangan -->
-          <div class="space-y-3">
-            <div class="flex items-center space-x-1.5 text-xs font-bold text-sky-700 uppercase tracking-wider">
-              <i data-lucide="plane" class="w-3.5 h-3.5"></i>
-              <span>1. Data Penerbangan & Rute</span>
+          <!-- Grup 1: Informasi Penerbangan & Rute -->
+          <div class="bg-sky-50/40 p-4 rounded-2xl border border-sky-200/70 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center">1</span>
+                <span class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">Penerbangan &amp; Rute</span>
+              </div>
+              <span class="text-[10px] font-semibold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md">Auto Origin</span>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <!-- Quick-Pick Airline Pills (1-Tap untuk Mobile/Tablet) -->
+            <div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <span class="text-[10px] font-bold text-slate-400 uppercase shrink-0 mr-0.5">Pilih Cepat:</span>
+                <button type="button" onclick="quickSelectAirline('SV')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">SV</button>
+                <button type="button" onclick="quickSelectAirline('QR')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">QR</button>
+                <button type="button" onclick="quickSelectAirline('EK')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">EK</button>
+                <button type="button" onclick="quickSelectAirline('EY')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">EY</button>
+                <button type="button" onclick="quickSelectAirline('MS')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">MS</button>
+                <button type="button" onclick="quickSelectAirline('RX')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">RX</button>
+                <button type="button" onclick="quickSelectAirline('8B')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">8B</button>
+                <button type="button" onclick="quickSelectAirline('HU')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">HU</button>
+                <button type="button" onclick="quickSelectAirline('UL')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">UL</button>
+                <button type="button" onclick="quickSelectAirline('WY')" class="airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0">WY</button>
+              </div>
+            </div>
+
+            <!-- Maskapai | No. Flight | Origin -->
+            <div class="grid grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Flights <span class="text-rose-500">*</span></label>
-                <input type="text" id="flights" list="intlFlightPresets" oninput="handleFlightPreset(this.value)" required placeholder="cth: QR-956 / EK-356" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
-                <datalist id="intlFlightPresets">
-                  <!-- Qatar Airways (Doha - DOH) -->
-                  <option value="QR-956" data-origin="DOH">Qatar Airways (Doha - DOH)</option>
-                  <option value="QR-954" data-origin="DOH">Qatar Airways (Doha - DOH)</option>
-                  <option value="QR-958" data-origin="DOH">Qatar Airways (Doha - DOH)</option>
-                  <!-- Emirates (Dubai - DXB) -->
-                  <option value="EK-356" data-origin="DXB">Emirates (Dubai - DXB)</option>
-                  <option value="EK-358" data-origin="DXB">Emirates (Dubai - DXB)</option>
-                  <option value="EK-368" data-origin="DXB">Emirates (Dubai - DXB)</option>
-                  <!-- EgyptAir (Cairo - CAI) -->
-                  <option value="MS-977" data-origin="CAI">EgyptAir (Cairo - CAI)</option>
-                  <!-- Saudia (Jeddah - JED / Madinah - MED) -->
-                  <option value="SV-816" data-origin="JED">Saudia (Jeddah - JED)</option>
-                  <option value="SV-818" data-origin="JED">Saudia (Jeddah - JED)</option>
-                  <option value="SV-820" data-origin="MED">Saudia (Madinah - MED)</option>
-                  <!-- Riyadh Air (Riyadh - RUH) -->
-                  <option value="RX-102" data-origin="RUH">Riyadh Air (Riyadh - RUH)</option>
-                  <option value="RX-104" data-origin="RUH">Riyadh Air (Riyadh - RUH)</option>
-                  <!-- Etihad Airways (Abu Dhabi - AUH) -->
-                  <option value="EY-474" data-origin="AUH">Etihad Airways (Abu Dhabi - AUH)</option>
-                  <option value="EY-472" data-origin="AUH">Etihad Airways (Abu Dhabi - AUH)</option>
-                  <!-- TransNusa Rute Internasional (Kuala Lumpur - KUL / Singapore - SIN / Guangzhou - CAN) -->
-                  <option value="8B-652" data-origin="KUL">TransNusa (Kuala Lumpur - KUL)</option>
-                  <option value="8B-654" data-origin="KUL">TransNusa (Kuala Lumpur - KUL)</option>
-                  <option value="8B-152" data-origin="SIN">TransNusa (Singapore - SIN)</option>
-                  <option value="8B-861" data-origin="CAN">TransNusa (Guangzhou - CAN)</option>
-                  <!-- Hainan Airlines (Haikou - HAK / Shenzhen - SZX) -->
-                  <option value="HU-701" data-origin="HAK">Hainan Airlines (Haikou - HAK)</option>
-                  <option value="HU-729" data-origin="SZX">Hainan Airlines (Shenzhen - SZX)</option>
-                  <!-- SriLankan Airlines (Colombo - CMB) -->
-                  <option value="UL-364" data-origin="CMB">SriLankan Airlines (Colombo - CMB)</option>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Maskapai <span class="text-rose-500">*</span></label>
+                <input type="text" id="flightCode" list="airlineCodePresets" oninput="handleFlightSplitInput('code')" required maxlength="3" placeholder="SV / QR" class="w-full h-10 px-2.5 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold uppercase text-center text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                <datalist id="airlineCodePresets">
+                  <option value="QR">Qatar Airways (DOH)</option>
+                  <option value="EK">Emirates (DXB)</option>
+                  <option value="MS">EgyptAir (CAI)</option>
+                  <option value="SV">Saudia (JED / MED)</option>
+                  <option value="RX">Riyadh Air (RUH)</option>
+                  <option value="EY">Etihad Airways (AUH)</option>
+                  <option value="8B">TransNusa (KUL / SIN / CAN)</option>
+                  <option value="HU">Hainan Airlines (HAK / SZX)</option>
+                  <option value="UL">SriLankan Airlines (CMB)</option>
+                  <option value="WY">Oman Air (MCT)</option>
                 </datalist>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Origin <span class="text-rose-500">*</span></label>
-                <input type="text" id="origin" required placeholder="cth: DOH / DXB / JED" maxlength="4" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">No. Flight <span class="text-rose-500">*</span></label>
+                <input type="text" id="flightNum" list="flightNumPresets" oninput="handleFlightSplitInput('num')" required maxlength="6" placeholder="822 / 958" class="w-full h-10 px-2.5 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold uppercase text-center text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                <datalist id="flightNumPresets">
+                  <option value="956">QR-956 (DOH)</option>
+                  <option value="958">QR-958 (DOH)</option>
+                  <option value="356">EK-356 (DXB)</option>
+                  <option value="358">EK-358 (DXB)</option>
+                  <option value="977">MS-977 (CAI)</option>
+                  <option value="822">SV-822 (JED)</option>
+                  <option value="820">SV-820 (MED)</option>
+                  <option value="816">SV-816 (JED)</option>
+                  <option value="102">RX-102 (RUH)</option>
+                  <option value="474">EY-474 (AUH)</option>
+                  <option value="652">8B-652 (KUL)</option>
+                  <option value="152">8B-152 (SIN)</option>
+                  <option value="701">HU-701 (HAK)</option>
+                  <option value="364">UL-364 (CMB)</option>
+                  <option value="849">WY-849 (MCT)</option>
+                </datalist>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Origin <span class="text-rose-500">*</span></label>
+                <input type="text" id="origin" required placeholder="JED / DOH" maxlength="4" class="w-full h-10 px-2.5 bg-sky-50/70 border border-sky-300 rounded-xl text-sm font-mono font-bold uppercase text-center text-sky-800 focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <!-- From (T3) -> To (T2) -->
+            <div class="grid grid-cols-2 gap-3 pt-0.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">From (Titik Jemput) <span class="text-rose-500">*</span></label>
-                <input type="text" id="from" required placeholder="cth: Gate A4 / R12" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">From (Titik Jemput) <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                  <input type="text" id="from" value="T3" required placeholder="cth: T3" class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">To (Titik Antar) <span class="text-rose-500">*</span></label>
-                <input type="text" id="to" required placeholder="cth: Arrival Domestik" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">To (Titik Antar) <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                  <input type="text" id="to" value="T2" required placeholder="cth: T2" class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                </div>
               </div>
             </div>
           </div>
 
-          <hr class="border-slate-100">
-
           <!-- Grup 2: Timestamp Operasional -->
-          <div class="space-y-3">
+          <div class="bg-amber-50/40 p-4 rounded-2xl border border-amber-200/70 space-y-3.5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-1.5 text-xs font-bold text-amber-700 uppercase tracking-wider">
-                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                <span>2. Log Waktu (HH:mm)</span>
+              <div class="flex items-center space-x-2">
+                <span class="w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold flex items-center justify-center">2</span>
+                <span class="text-xs font-extrabold text-amber-950 uppercase tracking-wider">Log Waktu (HH:mm)</span>
               </div>
-              <span class="text-[11px] text-slate-400">Klik "Now" untuk jam saat ini</span>
+              <span class="text-[11px] text-amber-800/80 font-medium">Tap <b>Now</b> untuk jam live</span>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
               <!-- Req Bus -->
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="text-xs font-semibold text-slate-600">Req Bus</label>
-                  <button type="button" onclick="setNow('reqBus')" class="text-[10px] font-bold text-sky-600 hover:underline">Now</button>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200/90">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-[11px] font-bold text-slate-600">Req Bus</label>
+                  <button type="button" onclick="setNow('reqBus')" class="text-[10px] font-extrabold text-sky-700 bg-sky-100 hover:bg-sky-200 active:scale-95 px-2 py-0.5 rounded-md transition">Now</button>
                 </div>
-                <input type="time" id="reqBus" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <input type="time" id="reqBus" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
               </div>
 
               <!-- Bus Tiba -->
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="text-xs font-semibold text-slate-600">Bus Tiba</label>
-                  <button type="button" onclick="setNow('busTiba')" class="text-[10px] font-bold text-sky-600 hover:underline">Now</button>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200/90">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-[11px] font-bold text-slate-600">Bus Tiba</label>
+                  <button type="button" onclick="setNow('busTiba')" class="text-[10px] font-extrabold text-sky-700 bg-sky-100 hover:bg-sky-200 active:scale-95 px-2 py-0.5 rounded-md transition">Now</button>
                 </div>
-                <input type="time" id="busTiba" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <input type="time" id="busTiba" oninput="autoFillJamLayanan(true)" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
               </div>
 
               <!-- STD -->
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="text-xs font-semibold text-slate-600">STD</label>
-                  <button type="button" onclick="setNow('std')" class="text-[10px] font-bold text-sky-600 hover:underline">Now</button>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200/90">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-[11px] font-bold text-slate-600">STD</label>
+                  <button type="button" onclick="setNow('std')" class="text-[10px] font-extrabold text-sky-700 bg-sky-100 hover:bg-sky-200 active:scale-95 px-2 py-0.5 rounded-md transition">Now</button>
                 </div>
-                <input type="time" id="std" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <input type="time" id="std" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
               </div>
 
               <!-- ATD -->
-              <div>
-                <div class="flex justify-between items-center mb-1">
-                  <label class="text-xs font-semibold text-slate-600">ATD</label>
-                  <button type="button" onclick="setNow('atd')" class="text-[10px] font-bold text-sky-600 hover:underline">Now</button>
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200/90">
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-[11px] font-bold text-slate-600">ATD</label>
+                  <button type="button" onclick="setNow('atd')" class="text-[10px] font-extrabold text-sky-700 bg-sky-100 hover:bg-sky-200 active:scale-95 px-2 py-0.5 rounded-md transition">Now</button>
                 </div>
-                <input type="time" id="atd" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <input type="time" id="atd" oninput="autoFillJamLayanan(true)" class="w-full px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-sm font-mono font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
               </div>
             </div>
           </div>
 
-          <hr class="border-slate-100">
-
           <!-- Grup 3: Armada, Pax & Validasi TSS -->
-          <div class="space-y-3">
-            <div class="flex items-center space-x-1.5 text-xs font-bold text-emerald-700 uppercase tracking-wider">
-              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
-              <span>3. Armada, Pax & Paraf TSS</span>
+          <div class="bg-emerald-50/40 p-4 rounded-2xl border border-emerald-200/70 space-y-3.5">
+            <div class="flex items-center space-x-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">3</span>
+              <span class="text-xs font-extrabold text-emerald-950 uppercase tracking-wider">Armada, Pax &amp; Paraf TSS</span>
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">No Bus <span class="text-rose-500">*</span></label>
-                <input type="text" id="noBus" required placeholder="BUS-01" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono uppercase focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">No Bus <span class="text-rose-500">*</span></label>
+                <input type="text" id="noBus" required placeholder="BUS-01" class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold uppercase text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Pax</label>
-                <input type="number" id="jumlahPax" min="0" placeholder="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Pax</label>
+                <input type="number" id="jumlahPax" min="0" placeholder="0" class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
               </div>
-              <div>
+              <div class="col-span-2 sm:col-span-1">
                 <div class="flex justify-between items-center mb-1">
-                  <label class="text-xs font-semibold text-slate-600">Jam Layanan</label>
-                  <button type="button" onclick="autoFillJamLayanan()" class="text-[10px] font-bold text-sky-600 hover:underline">Auto</button>
+                  <label class="text-[11px] font-bold text-slate-600">Jam Layanan</label>
+                  <button type="button" onclick="autoFillJamLayanan(false)" class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 active:scale-95 px-2 py-0.5 rounded-md transition">Auto</button>
                 </div>
-                <input type="text" id="jamLayanan" placeholder="08:20-08:40" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <input type="text" id="jamLayanan" placeholder="08:20 - 08:40" class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-mono font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Remark / Status</label>
-                <input type="text" id="remark" list="remarkPresets" placeholder="Ketik remark / status..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Remark / Status</label>
+                <input type="text" id="remark" list="remarkPresets" placeholder="Ketik remark / status..." class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                 <datalist id="remarkPresets">
                   <option value="On Time">
                   <option value="Waiting Pax">
@@ -334,19 +378,19 @@
                 </datalist>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Paraf TSS (Petugas)</label>
-                <input type="text" id="parafTss" placeholder="Nama / Inisial TSS" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Paraf TSS (Petugas)</label>
+                <input type="text" id="parafTss" placeholder="Nama / Inisial TSS" class="w-full h-10 px-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
               </div>
             </div>
           </div>
 
           <!-- Action Buttons -->
-          <div class="pt-2 flex items-center gap-3">
-            <button type="submit" id="submitBtn" class="flex-1 bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm shadow-sky-600/20 transition flex items-center justify-center space-x-2 text-sm">
+          <div class="pt-1 flex items-center gap-3">
+            <button type="submit" id="submitBtn" class="flex-1 bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-md shadow-sky-600/20 transition flex items-center justify-center space-x-2 text-sm">
               <i data-lucide="save" class="w-4 h-4"></i>
               <span id="submitBtnText">Simpan Data Operasional</span>
             </button>
-            <button type="button" onclick="resetFormMode()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
+            <button type="button" onclick="resetFormMode()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-bold rounded-xl text-sm border border-slate-200 transition">
               Reset
             </button>
           </div>
@@ -354,15 +398,18 @@
       </section>
 
       <!-- KOLOM KANAN: MONITORING LOG TABLE (7 Kolom di Desktop) -->
-      <section id="logSection" class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col transition-all">
-        <div class="bg-slate-50 px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center justify-between">
+      <section id="logSection" class="lg:col-span-7 bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col transition-all">
+        <div class="bg-slate-50/90 px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <h2 class="font-bold text-slate-800 text-sm uppercase tracking-wide">Log Operasional Harian</h2>
-              <p id="logSubtitle" class="text-xs text-slate-500 mt-0.5">Klik tombol <b>Edit</b> pada baris untuk melengkapi ATD atau Paraf TSS</p>
+              <div class="flex items-center gap-2">
+                <h2 class="font-extrabold text-slate-800 text-xs sm:text-sm uppercase tracking-wide">Log Operasional Harian</h2>
+                <span id="logBadgeCount" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-700">0</span>
+              </div>
+              <p id="logSubtitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Tap <b>Edit</b> pada baris untuk melengkapi ATD atau Paraf TSS</p>
             </div>
-            <!-- Tombol Minimize khusus mobile (juga tersedia di desktop) -->
-            <button type="button" onclick="toggleLogSection()" title="Minimize / Expand Log" class="sm:hidden p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 transition">
+            <!-- Tombol Minimize khusus mobile -->
+            <button type="button" onclick="toggleLogSection()" title="Minimize / Expand Log" class="sm:hidden p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 transition shrink-0">
               <i data-lucide="chevron-up" id="logToggleIconMobile" class="w-4 h-4 transition-transform duration-200"></i>
             </button>
           </div>
@@ -371,34 +418,39 @@
             <!-- Search Box -->
             <div id="logSearchWrapper" class="relative flex-1 sm:w-56">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Cari Flight / No Bus..." class="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+              <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Cari Flight / No Bus / TSS..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
 
             <!-- Tombol Minimize / Expand Desktop -->
-            <button type="button" onclick="toggleLogSection()" id="logToggleBtn" title="Minimize / Expand Log Operasional" class="hidden sm:inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold transition shrink-0">
+            <button type="button" onclick="toggleLogSection()" id="logToggleBtn" title="Minimize / Expand Log Operasional" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition shrink-0">
               <i data-lucide="chevron-up" id="logToggleIcon" class="w-4 h-4 transition-transform duration-200"></i>
               <span id="logToggleText">Minimize</span>
             </button>
           </div>
         </div>
 
+        <!-- Ringkasan saat Minimized -->
+        <div id="logMinimizedBar" class="hidden px-5 py-3.5 bg-slate-50/50 text-xs text-slate-500 flex items-center justify-between">
+          <span id="logMinimizedSummary">Tabel log diperkecil. Klik tombol Expand untuk melihat detail.</span>
+          <button type="button" onclick="toggleLogSection()" class="text-sky-600 hover:text-sky-700 font-bold underline">Tampilkan</button>
+        </div>
+
         <!-- Responsive Table Container -->
         <div id="logTableContainer" class="overflow-x-auto transition-all">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse min-w-[640px]">
             <thead>
-              <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-3 text-center">No</th>
-                <th class="py-3 px-3">Flight & Rute</th>
-                <th class="py-3 px-3">Bus & Pax</th>
-                <th class="py-3 px-3">Waktu (Req/Tiba/STD/ATD)</th>
-                <th class="py-3 px-3">Status & TSS</th>
-                <th class="py-3 px-3 text-right">Aksi</th>
+              <tr class="bg-slate-100/90 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-3 text-center w-12">No</th>
+                <th class="py-3 px-3">Flight &amp; Rute</th>
+                <th class="py-3 px-3">Bus &amp; Pax</th>
+                <th class="py-3 px-3">Log Waktu</th>
+                <th class="py-3 px-3">Remark &amp; Paraf TSS</th>
+                <th class="py-3 px-3 text-right w-20">Aksi</th>
               </tr>
             </thead>
             <tbody id="operationsTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Diisi secara dinamis oleh JavaScript -->
               <tr>
-                <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
+                <td colspan="6" class="py-12 text-center text-slate-400 text-xs">
                   Memuat data operasional...
                 </td>
               </tr>
@@ -423,253 +475,289 @@
     let currentSheet = 'Data_Operasional';
     let allOperations = [];
     let isLogMinimized = false;
+    let lastAutoFlightNum = '';
 
-    const FLIGHT_ORIGIN_MAP = {
-      'QR-956': 'DOH', 'QR-954': 'DOH', 'QR-958': 'DOH',
-      'EK-356': 'DXB', 'EK-358': 'DXB', 'EK-368': 'DXB',
-      'MS-977': 'CAI',
-      'SV-816': 'JED', 'SV-818': 'JED', 'SV-820': 'MED',
-      'RX-102': 'RUH', 'RX-104': 'RUH',
-      'EY-474': 'AUH', 'EY-472': 'AUH',
-      '8B-652': 'KUL', '8B-654': 'KUL', '8B-152': 'SIN', '8B-861': 'CAN',
-      'HU-701': 'HAK', 'HU-729': 'SZX',
-      'UL-364': 'CMB'
+    // Master data maskapai -> default No. Flight, Origin, dan daftar nomor penerbangan
+    const AIRLINE_FLIGHTS_DATA = {
+      'QR': {
+        defaultNum: '956',
+        defaultOrigin: 'DOH',
+        flights: [
+          { num: '956', origin: 'DOH', label: 'QR-956 (DOH)' },
+          { num: '958', origin: 'DOH', label: 'QR-958 (DOH)' },
+          { num: '954', origin: 'DOH', label: 'QR-954 (DOH)' }
+        ]
+      },
+      'EK': {
+        defaultNum: '356',
+        defaultOrigin: 'DXB',
+        flights: [
+          { num: '356', origin: 'DXB', label: 'EK-356 (DXB)' },
+          { num: '358', origin: 'DXB', label: 'EK-358 (DXB)' },
+          { num: '368', origin: 'DXB', label: 'EK-368 (DXB)' }
+        ]
+      },
+      'MS': {
+        defaultNum: '977',
+        defaultOrigin: 'CAI',
+        flights: [
+          { num: '977', origin: 'CAI', label: 'MS-977 (CAI)' }
+        ]
+      },
+      'SV': {
+        defaultNum: '822',
+        defaultOrigin: 'JED',
+        flights: [
+          { num: '822', origin: 'JED', label: 'SV-822 (JED)' },
+          { num: '820', origin: 'MED', label: 'SV-820 (MED)' },
+          { num: '816', origin: 'JED', label: 'SV-816 (JED)' },
+          { num: '818', origin: 'JED', label: 'SV-818 (JED)' }
+        ]
+      },
+      'RX': {
+        defaultNum: '102',
+        defaultOrigin: 'RUH',
+        flights: [
+          { num: '102', origin: 'RUH', label: 'RX-102 (RUH)' },
+          { num: '104', origin: 'RUH', label: 'RX-104 (RUH)' }
+        ]
+      },
+      'EY': {
+        defaultNum: '474',
+        defaultOrigin: 'AUH',
+        flights: [
+          { num: '474', origin: 'AUH', label: 'EY-474 (AUH)' },
+          { num: '472', origin: 'AUH', label: 'EY-472 (AUH)' }
+        ]
+      },
+      '8B': {
+        defaultNum: '652',
+        defaultOrigin: 'KUL',
+        flights: [
+          { num: '652', origin: 'KUL', label: '8B-652 (KUL)' },
+          { num: '654', origin: 'KUL', label: '8B-654 (KUL)' },
+          { num: '152', origin: 'SIN', label: '8B-152 (SIN)' },
+          { num: '861', origin: 'CAN', label: '8B-861 (CAN)' }
+        ]
+      },
+      'HU': {
+        defaultNum: '701',
+        defaultOrigin: 'HAK',
+        flights: [
+          { num: '701', origin: 'HAK', label: 'HU-701 (HAK)' },
+          { num: '729', origin: 'SZX', label: 'HU-729 (SZX)' }
+        ]
+      },
+      'UL': {
+        defaultNum: '364',
+        defaultOrigin: 'CMB',
+        flights: [
+          { num: '364', origin: 'CMB', label: 'UL-364 (CMB)' }
+        ]
+      },
+      'WY': {
+        defaultNum: '849',
+        defaultOrigin: 'MCT',
+        flights: [
+          { num: '849', origin: 'MCT', label: 'WY-849 (MCT)' }
+        ]
+      }
     };
 
-    const AIRLINE_PREFIX_ORIGIN = {
-      'QR': 'DOH',
-      'EK': 'DXB',
-      'MS': 'CAI',
-      'SV': 'JED',
-      'RX': 'RUH',
-      'EY': 'AUH',
-      '8B': 'KUL',
-      'HU': 'HAK',
-      'UL': 'CMB'
-    };
+    const FLIGHT_ORIGIN_MAP = Object.entries(AIRLINE_FLIGHTS_DATA).reduce((acc, [code, info]) => {
+      info.flights.forEach(f => { acc[`${code}-${f.num}`] = f.origin; });
+      return acc;
+    }, {});
 
-    function getGasApiUrl() {
+    // =========================================================================
+    // KONEKSI API GOOGLE APPS SCRIPT (MENDUKUNG GITHUB PAGES & GAS WEB APP)
+    // =========================================================================
+    function getGasWebAppUrl() {
       return localStorage.getItem('gas_web_app_url') || DEFAULT_GAS_WEB_APP_URL;
     }
 
-    function isInsideGas() {
+    function isInsideGasEnvironment() {
       return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
-    // =========================================================================
-    // NOTIFIKASI TOAST
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-slate-800 text-white border-slate-700'
-      };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
-      toast.innerHTML = `<span>${message}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
+    function updateConnectionBadge(connected, labelText) {
+      const badge = document.getElementById('envBadge');
+      const dot = document.getElementById('envDot');
+      const text = document.getElementById('envText');
+      if (!badge || !dot || !text) return;
+
+      if (connected) {
+        badge.className = 'hidden md:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse';
+        text.textContent = labelText || 'Connected';
+      } else {
+        badge.className = 'hidden md:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/30';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 mr-2';
+        text.textContent = labelText || 'Disconnected';
+      }
     }
 
-    // =========================================================================
-    // KOMUNIKASI BACKEND (GAS NATIVE ATAU FETCH API GITHUB PAGES)
-    // =========================================================================
     async function callBackendGet(action, params = {}) {
-      if (isInsideGas()) {
+      if (isInsideGasEnvironment()) {
         return new Promise((resolve, reject) => {
           const runner = google.script.run
-            .withSuccessHandler(res => resolve(res))
+            .withSuccessHandler(res => {
+              if (action === 'getSheets') resolve({ status: 'success', sheets: res });
+              else if (action === 'getData') resolve({ status: 'success', data: res });
+              else resolve(res);
+            })
             .withFailureHandler(err => reject(err));
+
           if (action === 'getSheets') runner.getSheetList();
-          else if (action === 'getData') runner.getAllBusOperations(params.sheet);
+          else if (action === 'getData') runner.getAllBusOperations(params.sheet || currentSheet);
         });
       }
 
-      const apiUrl = getGasApiUrl();
-      if (!apiUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+      const baseUrl = getGasWebAppUrl();
+      if (!baseUrl) throw new Error('URL Web App Apps Script belum diatur.');
 
-      const url = new URL(apiUrl);
+      const url = new URL(baseUrl);
       url.searchParams.set('action', action);
-      if (params.sheet) url.searchParams.set('sheet', params.sheet);
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) url.searchParams.set(k, v);
+      });
 
       const response = await fetch(url.toString(), { method: 'GET' });
-      const data = await response.json();
-      if (action === 'getSheets') return data.sheets || [];
-      if (action === 'getData') return data.data || [];
-      return data;
+      if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
+      return await response.json();
     }
 
-    async function callBackendPost(action, body = {}) {
-      if (isInsideGas()) {
+    async function callBackendPost(bodyObj) {
+      if (isInsideGasEnvironment()) {
         return new Promise((resolve, reject) => {
           const runner = google.script.run
             .withSuccessHandler(res => resolve(res))
             .withFailureHandler(err => reject(err));
-          if (action === 'add') runner.addBusOperation(body.payload, body.sheet);
-          else if (action === 'update') runner.updateBusOperation(body.rowNumber, body.payload, body.sheet);
-          else if (action === 'createSheet') runner.createNewSheet(body.newName);
-          else if (action === 'renameSheet') runner.renameExistingSheet(body.oldName, body.newName);
+
+          if (bodyObj.action === 'add') runner.addBusOperation(bodyObj.payload, bodyObj.sheet);
+          else if (bodyObj.action === 'update') runner.updateBusOperation(bodyObj.rowNumber, bodyObj.payload, bodyObj.sheet);
+          else if (bodyObj.action === 'createSheet') runner.createNewSheet(bodyObj.newName);
+          else if (bodyObj.action === 'renameSheet') runner.renameExistingSheet(bodyObj.oldName, bodyObj.newName);
         });
       }
 
-      const apiUrl = getGasApiUrl();
-      if (!apiUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+      const baseUrl = getGasWebAppUrl();
+      if (!baseUrl) throw new Error('URL Web App Apps Script belum diatur.');
 
-      const response = await fetch(apiUrl, {
+      // Menggunakan text/plain agar terhindar dari CORS preflight OPTIONS di GitHub Pages
+      const response = await fetch(baseUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, ...body })
+        body: JSON.stringify(bodyObj)
       });
+      if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
       return await response.json();
     }
 
     // =========================================================================
-    // INISIALISASI & LOAD DATA
+    // FORM HELPERS (AUTO NO. FLIGHT & ORIGIN, JAM NOW, JAM LAYANAN, RESET)
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
-      updateEnvBadge();
-      await loadSheetList();
-      await loadOperationsData();
-    });
+    function updateFlightNumDatalist(airlineCode) {
+      const datalist = document.getElementById('flightNumPresets');
+      if (!datalist) return;
 
-    function updateEnvBadge() {
-      const badge = document.getElementById('envBadge');
-      if (!badge) return;
-      if (isInsideGas()) {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>GAS Native`;
-      } else if (getGasApiUrl()) {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400 mr-1.5 animate-pulse"></span>GitHub API Connected`;
-      } else {
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5"></span>API Belum Terhubung`;
-      }
+      const info = AIRLINE_FLIGHTS_DATA[airlineCode];
+      const optionsList = info
+        ? info.flights
+        : Object.values(AIRLINE_FLIGHTS_DATA).flatMap(item => item.flights);
+
+      datalist.innerHTML = optionsList
+        .map(f => `<option value="${f.num}">${f.label}</option>`)
+        .join('');
     }
 
-    async function loadSheetList() {
-      try {
-        const sheets = await callBackendGet('getSheets');
-        const selector = document.getElementById('sheetSelector');
-        if (Array.isArray(sheets) && sheets.length > 0) {
-          if (!sheets.includes(currentSheet)) {
-            currentSheet = sheets[0];
-          }
-          selector.innerHTML = sheets
-            .map(name => `<option value="${name}" ${name === currentSheet ? 'selected' : ''}>${name}</option>`)
-            .join('');
+    function highlightActiveAirlineChip(activeCode) {
+      document.querySelectorAll('.airline-chip').forEach(btn => {
+        if (btn.textContent.trim() === activeCode) {
+          btn.className = 'airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-sky-600 text-white border border-sky-600 shadow-xs transition shrink-0';
+        } else {
+          btn.className = 'airline-chip px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-white hover:bg-sky-600 hover:text-white text-slate-700 border border-slate-200 shadow-2xs transition shrink-0';
         }
-      } catch (err) {
-        console.error('Gagal memuat daftar sheet:', err);
-      }
+      });
     }
 
-    async function loadOperationsData() {
-      const refreshIcon = document.getElementById('refreshIcon');
-      if (refreshIcon) refreshIcon.classList.add('animate-spin');
-
-      try {
-        const data = await callBackendGet('getData', { sheet: currentSheet });
-        allOperations = Array.isArray(data) ? data : [];
-        renderTable(allOperations);
-        updateLogSubtitle();
-      } catch (err) {
-        showToast('Gagal memuat data: ' + err.message, 'error');
-        document.getElementById('operationsTableBody').innerHTML = `
-          <tr>
-            <td colspan="6" class="py-8 text-center text-rose-500 text-xs">
-              Gagal memuat data dari Google Sheet. Periksa koneksi atau URL Web App.
-            </td>
-          </tr>`;
-      } finally {
-        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
-      }
+    function quickSelectAirline(code) {
+      const codeEl = document.getElementById('flightCode');
+      const numEl = document.getElementById('flightNum');
+      codeEl.value = code;
+      numEl.value = '';
+      lastAutoFlightNum = '';
+      handleFlightSplitInput('code');
+      numEl.focus();
     }
 
-    // =========================================================================
-    // RENDER TABEL & FILTER
-    // =========================================================================
-    function renderTable(rows) {
-      const tbody = document.getElementById('operationsTableBody');
-      if (!rows || rows.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
-              Belum ada data operasional pada sheet <b>${currentSheet}</b>.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(item => {
-        const hasParaf = item.parafTss && item.parafTss.trim() !== '';
-        return `
-          <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3 px-3 text-center font-mono text-xs font-bold text-slate-500">${item.no || '-'}</td>
-            <td class="py-3 px-3">
-              <div class="font-mono font-bold text-slate-800 text-xs">${item.flights || '-'} <span class="text-sky-600">(${item.origin || '-'})</span></div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${item.from || '-'} &rarr; ${item.to || '-'}</div>
-            </td>
-            <td class="py-3 px-3">
-              <span class="inline-block px-2 py-0.5 bg-slate-100 border border-slate-200 rounded-md font-mono text-xs font-semibold text-slate-700">${item.noBus || '-'}</span>
-              <div class="text-[11px] text-slate-500 mt-1">${item.jumlahPax || 0} Pax ${item.jamLayanan ? `&bull; ${item.jamLayanan}` : ''}</div>
-            </td>
-            <td class="py-3 px-3 font-mono text-[11px] text-slate-600 space-y-0.5">
-              <div>Req: <b>${item.reqBus || '--:--'}</b> | Tiba: <b>${item.busTiba || '--:--'}</b></div>
-              <div>STD: <b>${item.std || '--:--'}</b> | ATD: <b class="text-emerald-700">${item.atd || '--:--'}</b></div>
-            </td>
-            <td class="py-3 px-3">
-              <div class="text-xs font-medium text-slate-700">${item.remark || '-'}</div>
-              <div class="mt-1">
-                ${hasParaf
-                  ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">TSS: ${item.parafTss}</span>`
-                  : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Belum Paraf</span>`}
-              </div>
-            </td>
-            <td class="py-3 px-3 text-right">
-              <button type="button" onclick="editOperation(${item.rowNumber})" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-semibold transition">
-                Edit
-              </button>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    function filterTable() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      if (!q) {
-        renderTable(allOperations);
-        return;
-      }
-      const filtered = allOperations.filter(item =>
-        String(item.flights || '').toLowerCase().includes(q) ||
-        String(item.origin || '').toLowerCase().includes(q) ||
-        String(item.noBus || '').toLowerCase().includes(q) ||
-        String(item.from || '').toLowerCase().includes(q) ||
-        String(item.to || '').toLowerCase().includes(q) ||
-        String(item.remark || '').toLowerCase().includes(q)
-      );
-      renderTable(filtered);
-    }
-
-    // =========================================================================
-    // FORM HELPERS (AUTO-ORIGIN, JAM NOW, SUBMIT & EDIT)
-    // =========================================================================
-    function handleFlightPreset(val) {
-      const clean = (val || '').toUpperCase().trim();
+    function handleFlightSplitInput(source = 'code') {
+      const codeEl = document.getElementById('flightCode');
+      const numEl = document.getElementById('flightNum');
       const originInput = document.getElementById('origin');
-      if (!clean) return;
 
-      if (FLIGHT_ORIGIN_MAP[clean]) {
-        originInput.value = FLIGHT_ORIGIN_MAP[clean];
-        return;
+      let code = (codeEl.value || '').toUpperCase().trim();
+      let num = (numEl.value || '').toUpperCase().trim();
+
+      // 1. Jika user mengetik/paste gabungan seperti "SV-822" atau "SV822" di kolom Maskapai
+      const mergedMatch = code.match(/^([A-Z0-9]{2})[-\s]?(\d+[A-Z]?)$/);
+      if (mergedMatch) {
+        code = mergedMatch[1];
+        num = mergedMatch[2];
+        codeEl.value = code;
+        numEl.value = num;
+        lastAutoFlightNum = '';
       }
 
-      const prefix = clean.split('-')[0].slice(0, 2);
-      if (AIRLINE_PREFIX_ORIGIN[prefix]) {
-        originInput.value = AIRLINE_PREFIX_ORIGIN[prefix];
+      highlightActiveAirlineChip(code);
+
+      // 2. Jika user mengisi/memilih Maskapai
+      if (source === 'code') {
+        updateFlightNumDatalist(code);
+        const airlineInfo = AIRLINE_FLIGHTS_DATA[code];
+
+        if (airlineInfo) {
+          if (!num || num === lastAutoFlightNum) {
+            num = airlineInfo.defaultNum;
+            numEl.value = num;
+            lastAutoFlightNum = num;
+          }
+
+          const combined = `${code}-${num}`;
+          originInput.value = FLIGHT_ORIGIN_MAP[combined] || airlineInfo.defaultOrigin;
+          return;
+        }
+      }
+
+      // 3. Jika user mengisi/memilih No. Flight
+      if (source === 'num') {
+        if (num !== lastAutoFlightNum) {
+          lastAutoFlightNum = '';
+        }
+
+        if (!code && num) {
+          for (const [kCode, info] of Object.entries(AIRLINE_FLIGHTS_DATA)) {
+            const matched = info.flights.find(f => f.num === num);
+            if (matched) {
+              code = kCode;
+              codeEl.value = code;
+              originInput.value = matched.origin;
+              highlightActiveAirlineChip(code);
+              updateFlightNumDatalist(code);
+              return;
+            }
+          }
+        }
+      }
+
+      // 4. Pembaruan Origin berdasarkan kombinasi Maskapai + No. Flight
+      if (code) {
+        const combined = num ? `${code}-${num}` : code;
+        if (FLIGHT_ORIGIN_MAP[combined]) {
+          originInput.value = FLIGHT_ORIGIN_MAP[combined];
+        } else if (AIRLINE_FLIGHTS_DATA[code]) {
+          originInput.value = AIRLINE_FLIGHTS_DATA[code].defaultOrigin;
+        }
       }
     }
 
@@ -677,32 +765,60 @@
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
-      const el = document.getElementById(fieldId);
-      if (el) el.value = `${hh}:${mm}`;
-      if (fieldId === 'busTiba' || fieldId === 'atd') {
-        autoFillJamLayanan();
+      const inputEl = document.getElementById(fieldId);
+      if (inputEl) {
+        inputEl.value = `${hh}:${mm}`;
+        if (fieldId === 'busTiba' || fieldId === 'atd') {
+          autoFillJamLayanan(true);
+        }
       }
     }
 
-    function autoFillJamLayanan() {
+    function autoFillJamLayanan(silent = false) {
       const busTiba = document.getElementById('busTiba').value;
       const atd = document.getElementById('atd').value;
-      const jamLayananInput = document.getElementById('jamLayanan');
+      const jamLayananEl = document.getElementById('jamLayanan');
+
       if (busTiba && atd) {
-        jamLayananInput.value = `${busTiba} - ${atd}`;
-      } else if (busTiba) {
-        jamLayananInput.value = `${busTiba} - ...`;
+        jamLayananEl.value = `${busTiba} - ${atd}`;
+      } else if (busTiba && !silent) {
+        jamLayananEl.value = `${busTiba} - `;
+      } else if (!silent) {
+        showToast('Isi waktu Bus Tiba dan ATD terlebih dahulu untuk hitung otomatis.', 'warning');
       }
     }
 
+    function resetFormMode() {
+      document.getElementById('busOperationForm').reset();
+      document.getElementById('editRowNumber').value = '';
+      document.getElementById('from').value = 'T3';
+      document.getElementById('to').value = 'T2';
+      document.getElementById('formTitle').textContent = 'Input Layanan Bus Baru';
+      document.getElementById('formModeIndicator').className = 'w-2.5 h-2.5 rounded-full bg-sky-500 ring-4 ring-sky-500/20';
+      document.getElementById('formHeaderBar').className = 'bg-slate-50/90 px-5 py-4 border-b border-slate-200 flex items-center justify-between transition-colors';
+      document.getElementById('submitBtnText').textContent = 'Simpan Data Operasional';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      lastAutoFlightNum = '';
+      highlightActiveAirlineChip('');
+      updateFlightNumDatalist('');
+    }
+
+    // =========================================================================
+    // SUBMIT CREATE & UPDATE OPERASIONAL
+    // =========================================================================
     async function handleFormSubmit(event) {
       event.preventDefault();
       const submitBtn = document.getElementById('submitBtn');
       const submitBtnText = document.getElementById('submitBtnText');
       const editRowNumber = document.getElementById('editRowNumber').value;
 
+      const flightCode = document.getElementById('flightCode').value.trim().toUpperCase();
+      const flightNum = document.getElementById('flightNum').value.trim().toUpperCase();
+
       const payload = {
-        flights: document.getElementById('flights').value.trim().toUpperCase(),
+        flightCode,
+        flightNum,
+        flights: [flightCode, flightNum].filter(Boolean).join('-'),
         origin: document.getElementById('origin').value.trim().toUpperCase(),
         from: document.getElementById('from').value.trim(),
         to: document.getElementById('to').value.trim(),
@@ -717,38 +833,38 @@
         parafTss: document.getElementById('parafTss').value.trim()
       };
 
+      const originalBtnLabel = submitBtnText.textContent;
       submitBtn.disabled = true;
-      submitBtnText.textContent = editRowNumber ? 'Menyimpan Perubahan...' : 'Menyimpan Data...';
+      submitBtnText.textContent = editRowNumber ? 'Memperbarui...' : 'Menyimpan...';
 
       try {
-        let res;
-        if (editRowNumber) {
-          res = await callBackendPost('update', {
-            rowNumber: Number(editRowNumber),
-            payload,
-            sheet: currentSheet
-          });
-        } else {
-          res = await callBackendPost('add', {
-            payload,
-            sheet: currentSheet
-          });
-        }
+        const res = editRowNumber
+          ? await callBackendPost({
+              action: 'update',
+              sheet: currentSheet,
+              rowNumber: Number(editRowNumber),
+              payload
+            })
+          : await callBackendPost({
+              action: 'add',
+              sheet: currentSheet,
+              payload
+            });
 
         if (res && res.status === 'success') {
-          showToast(res.message || 'Berhasil disimpan.', 'success');
+          showToast(res.message || 'Data berhasil disimpan ke Google Sheet.', 'success');
           resetFormMode();
           await loadOperationsData();
         } else {
-          throw new Error((res && res.message) || 'Terjadi kesalahan saat menyimpan.');
+          throw new Error((res && res.message) || 'Gagal menyimpan data.');
         }
-      } catch (err) {
-        showToast('Gagal menyimpan: ' + err.message, 'error');
+      } catch (error) {
+        showToast('Gagal menyimpan: ' + error.message, 'error');
       } finally {
         submitBtn.disabled = false;
-        submitBtnText.textContent = document.getElementById('editRowNumber').value
-          ? 'Update Data Operasional'
-          : 'Simpan Data Operasional';
+        if (document.getElementById('editRowNumber').value) {
+          submitBtnText.textContent = originalBtnLabel;
+        }
       }
     }
 
@@ -756,11 +872,19 @@
       const item = allOperations.find(op => Number(op.rowNumber) === Number(rowNumber));
       if (!item) return;
 
+      let fCode = item.flightCode || '';
+      let fNum = item.flightNum || '';
+      if ((!fCode || !fNum) && item.flights) {
+        const m = item.flights.toUpperCase().match(/^([A-Z0-9]{2})[-\s]?(\d+[A-Z]?)$/);
+        if (m) { fCode = m[1]; fNum = m[2]; }
+      }
+
       document.getElementById('editRowNumber').value = item.rowNumber;
-      document.getElementById('flights').value = item.flights || '';
+      document.getElementById('flightCode').value = fCode;
+      document.getElementById('flightNum').value = fNum;
       document.getElementById('origin').value = item.origin || '';
-      document.getElementById('from').value = item.from || '';
-      document.getElementById('to').value = item.to || '';
+      document.getElementById('from').value = item.from || 'T3';
+      document.getElementById('to').value = item.to || 'T2';
       document.getElementById('reqBus').value = item.reqBus || '';
       document.getElementById('busTiba').value = item.busTiba || '';
       document.getElementById('std').value = item.std || '';
@@ -771,52 +895,271 @@
       document.getElementById('remark').value = item.remark || '';
       document.getElementById('parafTss').value = item.parafTss || '';
 
-      document.getElementById('formTitle').textContent = `Edit Baris #${item.no || item.rowNumber} (${item.flights})`;
-      document.getElementById('formModeIndicator').className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+      const labelFlight = [fCode, fNum].filter(Boolean).join(' ') || item.flights || '';
+      document.getElementById('formTitle').textContent = `Edit Baris #${item.no || item.rowNumber} (${labelFlight})`;
+      document.getElementById('formModeIndicator').className = 'w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20';
+      document.getElementById('formHeaderBar').className = 'bg-amber-50 px-5 py-4 border-b border-amber-200 flex items-center justify-between transition-colors';
       document.getElementById('submitBtnText').textContent = 'Update Data Operasional';
       document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      lastAutoFlightNum = '';
+      highlightActiveAirlineChip(fCode);
+      updateFlightNumDatalist(fCode);
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function resetFormMode() {
-      document.getElementById('busOperationForm').reset();
-      document.getElementById('editRowNumber').value = '';
-      document.getElementById('formTitle').textContent = 'Input Layanan Bus Baru';
-      document.getElementById('formModeIndicator').className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
-      document.getElementById('submitBtnText').textContent = 'Simpan Data Operasional';
-      document.getElementById('cancelEditBtn').classList.add('hidden');
+    // =========================================================================
+    // RENDER & FILTER TABEL LOG OPERASIONAL
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable(dataList) {
+      const tbody = document.getElementById('operationsTableBody');
+      const countBadge = document.getElementById('logBadgeCount');
+      const sheetCountBadge = document.getElementById('sheetCountBadge');
+      const minimizedSummary = document.getElementById('logMinimizedSummary');
+
+      if (countBadge) countBadge.textContent = `${dataList.length}`;
+      if (sheetCountBadge) sheetCountBadge.textContent = `${allOperations.length} Data`;
+      if (minimizedSummary) {
+        minimizedSummary.textContent = `Menampilkan ${dataList.length} catatan operasional pada sheet "${currentSheet}".`;
+      }
+
+      if (!dataList || dataList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 px-4 text-center">
+              <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 mb-2.5">
+                <i data-lucide="inbox" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-bold text-slate-600">Belum ada data operasional pada sheet "${escapeHtml(currentSheet)}"</p>
+              <p class="text-[11px] text-slate-400 mt-1">Gunakan formulir di samping untuk menambahkan jadwal bus baru.</p>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      // Tampilkan data terbaru di paling atas agar mudah dipantau petugas lapangan
+      const sortedList = [...dataList].reverse();
+
+      tbody.innerHTML = sortedList.map(item => {
+        const fCode = escapeHtml(item.flightCode || '');
+        const fNum = escapeHtml(item.flightNum || '');
+        const flightDisplay = (fCode || fNum)
+          ? `<span class="text-sky-700">${fCode}</span> <span class="text-slate-900">${fNum}</span>`
+          : escapeHtml(item.flights || '-');
+
+        const isTssSigned = Boolean((item.parafTss || '').trim());
+        const tssBadge = isTssSigned
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ${escapeHtml(item.parafTss)}</span>`
+          : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Belum Paraf</span>`;
+
+        const remarkHtml = item.remark
+          ? `<span class="inline-block text-[11px] font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md mb-1">${escapeHtml(item.remark)}</span>`
+          : `<span class="block text-[11px] text-slate-400 italic mb-1">Tanpa remark</span>`;
+
+        return `
+          <tr class="hover:bg-sky-50/40 transition-colors group">
+            <td class="py-3 px-3 text-center font-mono text-xs font-bold text-slate-500">
+              ${escapeHtml(item.no || '-')}
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-extrabold bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-lg">
+                  ${flightDisplay}
+                </span>
+                <span class="font-mono text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200/80 px-1.5 py-0.5 rounded-md">
+                  ${escapeHtml(item.origin || '-')}
+                </span>
+              </div>
+              <div class="text-[11px] text-slate-500 font-semibold mt-1 flex items-center gap-1">
+                <span>${escapeHtml(item.from || '-')}</span>
+                <i data-lucide="arrow-right" class="w-3 h-3 text-slate-400"></i>
+                <span>${escapeHtml(item.to || '-')}</span>
+              </div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-mono text-xs font-extrabold text-slate-800">${escapeHtml(item.noBus || '-')}</div>
+              <div class="text-[11px] text-slate-500 font-medium mt-0.5">
+                <span class="font-bold text-slate-700">${escapeHtml(item.jumlahPax ?? 0)}</span> Pax
+                ${item.jamLayanan ? `<span class="block font-mono text-[10px] text-emerald-700 mt-0.5">${escapeHtml(item.jamLayanan)}</span>` : ''}
+              </div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="grid grid-cols-2 gap-x-2.5 gap-y-0.5 font-mono text-[11px]">
+                <span class="text-slate-500">Req: <b class="text-slate-800">${escapeHtml(item.reqBus || '--:--')}</b></span>
+                <span class="text-slate-500">Tiba: <b class="text-sky-700">${escapeHtml(item.busTiba || '--:--')}</b></span>
+                <span class="text-slate-500">STD: <b class="text-slate-800">${escapeHtml(item.std || '--:--')}</b></span>
+                <span class="text-slate-500">ATD: <b class="text-emerald-700">${escapeHtml(item.atd || '--:--')}</b></span>
+              </div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex flex-col items-start">
+                ${remarkHtml}
+                ${tssBadge}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button type="button" onclick="editOperation(${Number(item.rowNumber)})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-amber-50 text-slate-700 hover:text-amber-700 border border-slate-200 hover:border-amber-300 shadow-2xs active:scale-95 transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>Edit</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function filterTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      if (!q) {
+        renderTable(allOperations);
+        return;
+      }
+
+      const filtered = allOperations.filter(item => {
+        const searchable = [
+          item.no,
+          item.flightCode,
+          item.flightNum,
+          item.flights,
+          item.origin,
+          item.from,
+          item.to,
+          item.noBus,
+          item.remark,
+          item.parafTss
+        ].join(' ').toLowerCase();
+        return searchable.includes(q);
+      });
+
+      renderTable(filtered);
+    }
+
+    function toggleLogSection() {
+      isLogMinimized = !isLogMinimized;
+      const container = document.getElementById('logTableContainer');
+      const minBar = document.getElementById('logMinimizedBar');
+      const searchWrap = document.getElementById('logSearchWrapper');
+      const iconDesktop = document.getElementById('logToggleIcon');
+      const iconMobile = document.getElementById('logToggleIconMobile');
+      const textDesktop = document.getElementById('logToggleText');
+
+      if (isLogMinimized) {
+        container.classList.add('hidden');
+        minBar.classList.remove('hidden');
+        searchWrap.classList.add('hidden');
+        if (iconDesktop) iconDesktop.style.transform = 'rotate(180deg)';
+        if (iconMobile) iconMobile.style.transform = 'rotate(180deg)';
+        if (textDesktop) textDesktop.textContent = 'Expand';
+      } else {
+        container.classList.remove('hidden');
+        minBar.classList.add('hidden');
+        searchWrap.classList.remove('hidden');
+        if (iconDesktop) iconDesktop.style.transform = 'rotate(0deg)';
+        if (iconMobile) iconMobile.style.transform = 'rotate(0deg)';
+        if (textDesktop) textDesktop.textContent = 'Minimize';
+      }
     }
 
     // =========================================================================
-    // MANAJEMEN SHEET & MINIMIZE LOG & MODAL API
+    // MANAJEMEN SHEET & LOAD DATA
     // =========================================================================
-    async function handleSheetChange(sheetName) {
-      currentSheet = sheetName;
+    function populateSheetSelector(sheets, selectedSheet) {
+      const selector = document.getElementById('sheetSelector');
+      if (!selector) return;
+
+      const list = (sheets && sheets.length > 0) ? sheets : [currentSheet];
+      selector.innerHTML = list
+        .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+        .join('');
+
+      if (selectedSheet && list.includes(selectedSheet)) {
+        currentSheet = selectedSheet;
+      } else if (!list.includes(currentSheet)) {
+        currentSheet = list[0];
+      }
+      selector.value = currentSheet;
+    }
+
+    async function loadSheets() {
+      try {
+        const res = await callBackendGet('getSheets');
+        if (res && res.status === 'success' && Array.isArray(res.sheets)) {
+          populateSheetSelector(res.sheets, currentSheet);
+          updateConnectionBadge(true, 'Connected');
+        }
+      } catch (err) {
+        updateConnectionBadge(false, 'API Offline');
+        showToast('Gagal memuat daftar sheet: ' + err.message, 'error');
+      }
+    }
+
+    async function loadOperationsData() {
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+      try {
+        const res = await callBackendGet('getData', { sheet: currentSheet });
+        if (res && res.status === 'success') {
+          allOperations = Array.isArray(res.data) ? res.data : [];
+          filterTable();
+          updateConnectionBadge(true, 'Connected');
+        } else {
+          throw new Error((res && res.message) || 'Gagal membaca data spreadsheet.');
+        }
+      } catch (err) {
+        updateConnectionBadge(false, 'API Error');
+        showToast('Gagal memuat data: ' + err.message, 'error');
+        renderTable([]);
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    async function handleSheetChange(newSheetName) {
+      currentSheet = newSheetName;
       resetFormMode();
       await loadOperationsData();
     }
 
+    // =========================================================================
+    // MODAL HANDLERS (ADD/RENAME SHEET & API URL CONFIG)
+    // =========================================================================
     function openSheetModal(mode) {
       const modal = document.getElementById('sheetModal');
       const modeInput = document.getElementById('sheetModalMode');
       const title = document.getElementById('sheetModalTitle');
       const label = document.getElementById('sheetModalLabel');
       const nameInput = document.getElementById('sheetNameInput');
+      const submitBtn = document.getElementById('sheetModalSubmitBtn');
 
       modeInput.value = mode;
       if (mode === 'rename') {
         title.textContent = `Rename Sheet "${currentSheet}"`;
         label.textContent = 'Nama Baru untuk Sheet Ini';
         nameInput.value = currentSheet;
+        submitBtn.textContent = 'Ubah Nama Sheet';
       } else {
         title.textContent = 'Buat Sheet Operasional Baru';
-        label.textContent = 'Nama Sheet Baru (cth: 10_Des_2026 / Shift_Pagi)';
+        label.textContent = 'Nama Sheet Baru (cth: 15_Des_2026 / Shift_1)';
         nameInput.value = '';
+        submitBtn.textContent = 'Buat Sheet';
       }
 
       modal.classList.remove('hidden');
-      nameInput.focus();
+      setTimeout(() => nameInput.focus(), 50);
     }
 
     function closeSheetModal() {
@@ -827,63 +1170,33 @@
       event.preventDefault();
       const mode = document.getElementById('sheetModalMode').value;
       const newName = document.getElementById('sheetNameInput').value.trim();
+      const submitBtn = document.getElementById('sheetModalSubmitBtn');
+
       if (!newName) return;
+      submitBtn.disabled = true;
 
       try {
         const res = mode === 'rename'
-          ? await callBackendPost('renameSheet', { oldName: currentSheet, newName })
-          : await callBackendPost('createSheet', { newName });
+          ? await callBackendPost({ action: 'renameSheet', oldName: currentSheet, newName })
+          : await callBackendPost({ action: 'createSheet', newName });
 
         if (res && res.status === 'success') {
           showToast(res.message, 'success');
-          currentSheet = res.sheetName || newName;
           closeSheetModal();
-          await loadSheetList();
+          populateSheetSelector(res.sheets, res.sheetName || newName);
           await loadOperationsData();
         } else {
-          throw new Error((res && res.message) || 'Gagal memproses sheet.');
+          throw new Error((res && res.message) || 'Operasi sheet gagal.');
         }
       } catch (err) {
         showToast(err.message, 'error');
-      }
-    }
-
-    function toggleLogSection() {
-      isLogMinimized = !isLogMinimized;
-      const tableContainer = document.getElementById('logTableContainer');
-      const searchWrapper = document.getElementById('logSearchWrapper');
-      const iconDesktop = document.getElementById('logToggleIcon');
-      const iconMobile = document.getElementById('logToggleIconMobile');
-      const textDesktop = document.getElementById('logToggleText');
-
-      if (isLogMinimized) {
-        tableContainer.classList.add('hidden');
-        searchWrapper.classList.add('hidden');
-        if (iconDesktop) iconDesktop.classList.add('rotate-180');
-        if (iconMobile) iconMobile.classList.add('rotate-180');
-        if (textDesktop) textDesktop.textContent = 'Expand';
-      } else {
-        tableContainer.classList.remove('hidden');
-        searchWrapper.classList.remove('hidden');
-        if (iconDesktop) iconDesktop.classList.remove('rotate-180');
-        if (iconMobile) iconMobile.classList.remove('rotate-180');
-        if (textDesktop) textDesktop.textContent = 'Minimize';
-      }
-      updateLogSubtitle();
-    }
-
-    function updateLogSubtitle() {
-      const subtitle = document.getElementById('logSubtitle');
-      if (!subtitle) return;
-      if (isLogMinimized) {
-        subtitle.innerHTML = `Log diperkecil &bull; Total <b>${allOperations.length}</b> entri pada sheet <b>${currentSheet}</b>`;
-      } else {
-        subtitle.innerHTML = `Klik tombol <b>Edit</b> pada baris untuk melengkapi ATD atau Paraf TSS`;
+      } finally {
+        submitBtn.disabled = false;
       }
     }
 
     function openApiConfigModal() {
-      document.getElementById('gasUrlInput').value = getGasApiUrl();
+      document.getElementById('gasUrlInput').value = getGasWebAppUrl();
       document.getElementById('apiConfigModal').classList.remove('hidden');
     }
 
@@ -893,18 +1206,53 @@
 
     async function saveApiConfig(event) {
       event.preventDefault();
-      const val = document.getElementById('gasUrlInput').value.trim();
-      if (val) {
-        localStorage.setItem('gas_web_app_url', val);
+      const url = document.getElementById('gasUrlInput').value.trim();
+      if (url) {
+        localStorage.setItem('gas_web_app_url', url);
       } else {
         localStorage.removeItem('gas_web_app_url');
       }
       closeApiConfigModal();
-      updateEnvBadge();
-      showToast('Konfigurasi URL Web App disimpan.', 'success');
-      await loadSheetList();
+      showToast('URL Web App berhasil disimpan. Menyinkronkan data...', 'success');
+      await loadSheets();
       await loadOperationsData();
     }
+
+    // =========================================================================
+    // TOAST NOTIFICATION (PENGGANTI ALERT)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button type="button" onclick="this.parentElement.remove()" class="text-white/70 hover:text-white shrink-0">✕</button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // =========================================================================
+    // INISIALISASI SAAT HALAMAN DIMUAT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadSheets();
+      await loadOperationsData();
+    });
   </script>
 </body>
 </html>
